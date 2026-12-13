@@ -1,79 +1,79 @@
-#include <stdio.h>
-#define MAX 7
 
-void bfs(int adj[][MAX], int n, int start)
-{
-    int queue[MAX], front = 0, rear = -1;
-    int visited[MAX] = {0};
-    int v, i;
-
-    queue[++rear] = start;
-    visited[start] = 1;
-
-    while (front <= rear) {
-        v = queue[front++];
-        printf("%d ", v);
-        for (i = 0; i < n; i++)
-            if (adj[v][i] && !visited[i]) {
-                queue[++rear] = i;
-                visited[i] = 1;
-            }
+ #include <stdio.h>
+ #include <stdlib.h>
+ struct Node{
+     int data;
+     struct Node *left, *right;
+ };
+ struct Node* newnode(int value)
+ {
+     struct Node* temp= (struct Node*)malloc(sizeof(struct Node));
+     temp->data = value;
+     temp->left = temp->right = NULL;
+     return temp;
+ }
+ struct Node* insertNode(struct Node* node, int value)
+ {
+     if (node == NULL) {
+    return newnode(value);
+ }
+ if (value < node->data)
+    {
+        node->left = insertNode(node->left, value);
     }
-}
+ else if (value > node->data)
+ {
+    node->right = insertNode(node->right, value);
+ }
+ return node;
+ }
+ void postOrder(struct Node* root)
+ {
+     if (root != NULL)
+     {
+     postOrder(root->left);
+     postOrder(root->right);
+     printf(" %d ", root->data);
 
-void dfs(int adj[][MAX], int n, int start)
-{
-    int stack[MAX], top = -1;
-    int visited[MAX] = {0};
-    int v, i;
-
-    stack[++top] = start;
-    visited[start] = 1;
-    printf("%d ", start);
-
-    while (top != -1) {
-        v = stack[top];
-        for (i = 0; i < n; i++)
-            if (adj[v][i] && !visited[i]) break;
-        if (i < n) {
-            visited[i] = 1;
-            printf("%d ", i);
-            stack[++top] = i;
-        } else
-            top--;
     }
-}
+ }
+ void inOrder(struct Node* root)
+ {
+     if (root != NULL)
+     {
+     inOrder(root->left);
+     printf(" %d ", root->data);
+      inOrder(root->right);
+    }
+ }
+ void preOrder(struct Node* root)
+ {
+     if (root != NULL)
+     {
+     printf(" %d ", root->data);
+     preOrder(root->left);
+     preOrder(root->right);
+    }
+ }
+ int main()
+ {
+     struct Node* root = NULL;
+     root = insertNode(root, 50);
+     insertNode(root, 30);
+     insertNode(root, 20);
+     insertNode(root, 40);
+     insertNode(root, 70);
+     insertNode(root, 60);
+     insertNode(root, 80);
+     printf("Postorder :\n");
+     postOrder(root);
+      printf("\n");
 
-int visited_r[MAX];
-
-void dfs_rec(int adj[][MAX], int n, int v)
-{
-    int i;
-    visited_r[v] = 1;
-    printf("%d ", v);
-    for (i = 0; i < n; i++)
-        if (adj[v][i] && !visited_r[i])
-            dfs_rec(adj, n, i);
-}
-
-int main(void)
-{
-    int adj[MAX][MAX] = {
-        {0,1,0,1,0,0,0},
-        {1,0,1,1,0,1,1},
-        {0,1,0,1,1,1,0},
-        {1,1,1,0,1,0,0},
-        {0,0,1,1,0,0,1},
-        {0,1,1,0,0,0,0},
-        {0,1,0,0,1,0,0}
-    };
-
-    printf("BFS from 0: ");
-    bfs(adj, MAX, 0);
-    printf("\nDFS from 0: ");
-    dfs(adj, MAX, 0);
-    printf("\nRecursive DFS from 0: ");
-    dfs_rec(adj, MAX, 0);
-    printf("\n");
-    return 0;
-}
+     printf("Preorder :\n");
+     preOrder(root);
+     printf("\n");
+     printf("Inorder :\n");
+     inOrder(root);
+     printf("\n");
+     return 0;
+ }
