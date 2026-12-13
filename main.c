@@ -1,148 +1,79 @@
-
 #include <stdio.h>
+#define MAX 7
 
-#define MAX 100
+void bfs(int adj[][MAX], int n, int start)
+{
+    int queue[MAX], front = 0, rear = -1;
+    int visited[MAX] = {0};
+    int v, i;
 
-int HT[MAX];
-int m;
+    queue[++rear] = start;
+    visited[start] = 1;
 
-// Function to initialize the hash table
-void initialize()
+    while (front <= rear) {
+        v = queue[front++];
+        printf("%d ", v);
+        for (i = 0; i < n; i++)
+            if (adj[v][i] && !visited[i]) {
+                queue[++rear] = i;
+                visited[i] = 1;
+            }
+    }
+}
+
+void dfs(int adj[][MAX], int n, int start)
+{
+    int stack[MAX], top = -1;
+    int visited[MAX] = {0};
+    int v, i;
+
+    stack[++top] = start;
+    visited[start] = 1;
+    printf("%d ", start);
+
+    while (top != -1) {
+        v = stack[top];
+        for (i = 0; i < n; i++)
+            if (adj[v][i] && !visited[i]) break;
+        if (i < n) {
+            visited[i] = 1;
+            printf("%d ", i);
+            stack[++top] = i;
+        } else
+            top--;
+    }
+}
+
+int visited_r[MAX];
+
+void dfs_rec(int adj[][MAX], int n, int v)
 {
     int i;
-
-    for(i = 0; i < m; i++)
-    {
-        HT[i] = -1;
-    }
+    visited_r[v] = 1;
+    printf("%d ", v);
+    for (i = 0; i < n; i++)
+        if (adj[v][i] && !visited_r[i])
+            dfs_rec(adj, n, i);
 }
 
-// Function to insert employee key using linear probing
-void insert()
+int main(void)
 {
-    int key, index, i;
+    int adj[MAX][MAX] = {
+        {0,1,0,1,0,0,0},
+        {1,0,1,1,0,1,1},
+        {0,1,0,1,1,1,0},
+        {1,1,1,0,1,0,0},
+        {0,0,1,1,0,0,1},
+        {0,1,1,0,0,0,0},
+        {0,1,0,0,1,0,0}
+    };
 
-    printf("Enter the 4-digit Employee Key: ");
-    scanf("%d", &key);
-
-    // Calculate hash address using remainder method
-    index = key % m;
-
-    // Linear probing to resolve collision
-    for(i = 0; i < m; i++)
-    {
-        int address = (index + i) % m;
-
-        if(HT[address] == -1)
-        {
-            HT[address] = key;
-
-            printf("Employee key %d inserted at address %d\n",
-                   key, address);
-            return;
-        }
-    }
-
-    printf("Hash Table is Full! Insertion not possible.\n");
-}
-
-// Function to search for an employee key
-void search()
-{
-    int key, index, i;
-
-    printf("Enter the Employee Key to search: ");
-    scanf("%d", &key);
-
-    index = key % m;
-
-    for(i = 0; i < m; i++)
-    {
-        int address = (index + i) % m;
-
-        if(HT[address] == key)
-        {
-            printf("Employee key %d found at address %d\n",
-                   key, address);
-            return;
-        }
-
-        // Stop if an empty location is encountered
-        if(HT[address] == -1)
-        {
-            break;
-        }
-    }
-
-    printf("Employee key not found!\n");
-}
-
-// Function to display the hash table
-void display()
-{
-    int i;
-
-    printf("\nHash Table Contents:\n");
-    printf("Address\tEmployee Key\n");
-
-    for(i = 0; i < m; i++)
-    {
-        printf("%d\t", i);
-
-        if(HT[i] == -1)
-            printf("Empty\n");
-        else
-            printf("%d\n", HT[i]);
-    }
-}
-
-int main()
-{
-    int choice;
-
-    printf("Enter the size of Hash Table: ");
-    scanf("%d", &m);
-
-    if(m <= 0 || m > MAX)
-    {
-        printf("Invalid Hash Table Size!\n");
-        return 0;
-    }
-
-    initialize();
-
-    while(1)
-    {
-        printf("\n----- HASHING OPERATIONS -----\n");
-        printf("1. Insert Employee Key\n");
-        printf("2. Search Employee Key\n");
-        printf("3. Display Hash Table\n");
-        printf("4. Exit\n");
-
-        printf("Enter your choice: ");
-        scanf("%d", &choice);
-
-        switch(choice)
-        {
-            case 1:
-                insert();
-                break;
-
-            case 2:
-                search();
-                break;
-
-            case 3:
-                display();
-                break;
-
-            case 4:
-                return 0;
-
-            default:
-                printf("Invalid Choice!\n");
-        }
-    }
-
+    printf("BFS from 0: ");
+    bfs(adj, MAX, 0);
+    printf("\nDFS from 0: ");
+    dfs(adj, MAX, 0);
+    printf("\nRecursive DFS from 0: ");
+    dfs_rec(adj, MAX, 0);
+    printf("\n");
     return 0;
 }
